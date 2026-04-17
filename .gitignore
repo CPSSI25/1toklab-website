@@ -1,0 +1,31 @@
+# Node (if added later)
+node_modules/
+
+# Logs
+logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Environment
+.env
+
+# Build folders (future)
+dist/
+build/
+
+# Temporary files
+*.tmp
+*.bak
+
+# Nginx or server configs (optional)
+*.conf
+
+# Git
+.git/
