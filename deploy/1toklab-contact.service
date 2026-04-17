@@ -1,0 +1,16 @@
+[Unit]
+Description=1tokLab Contact API
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/var/www/1toklab.com
+EnvironmentFile=/var/www/1toklab.com/.env
+ExecStart=/usr/bin/node /var/www/1toklab.com/server.js
+Restart=always
+RestartSec=5
+User=www-data
+Group=www-data
+
+[Install]
+WantedBy=multi-user.target

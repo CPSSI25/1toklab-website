@@ -1,0 +1,45 @@
+name: Deploy 1tokLab Website
+
+on:
+  push:
+    branches: ["main"]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.DEPLOY_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H ${{ secrets.DEPLOY_HOST }} >> ~/.ssh/known_hosts
+
+      - name: Deploy with rsync
+        run: |
+          rsync -avz --delete \
+            --exclude ".git" \
+            --exclude ".github" \
+            --exclude ".env" \
+            -e "ssh -i ~/.ssh/deploy_key" \
+            ./ ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}:${{ secrets.DEPLOY_PATH }}/
+
+      - name: Install server dependencies and restart services
+        run: |
+          ssh -i ~/.ssh/deploy_key ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }} "
+            cd ${{ secrets.DEPLOY_PATH }} &&
+            npm install --omit=dev &&
+            chown -R www-data:www-data ${{ secrets.DEPLOY_PATH }} &&
+            find ${{ secrets.DEPLOY_PATH }} -type d -exec chmod 755 {} \; &&
+            find ${{ secrets.DEPLOY_PATH }} -type f -exec chmod 644 {} \; &&
+            if [ -f deploy/1toklab-contact.service ]; then cp deploy/1toklab-contact.service /etc/systemd/system/1toklab-contact.service; fi &&
+            systemctl daemon-reload &&
+            systemctl enable 1toklab-contact.service &&
+            systemctl restart 1toklab-contact.service &&
+            nginx -t &&
+            systemctl reload nginx
+          "

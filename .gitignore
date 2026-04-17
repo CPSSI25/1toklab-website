@@ -1,31 +1,30 @@
-# Node (if added later)
-node_modules/
-
-# Logs
-logs
-*.log
-
-# OS files
+# Operating system
 .DS_Store
 Thumbs.db
 
-# IDE
+# Node and build
+node_modules/
+dist/
+build/
+
+# Editors
 .vscode/
 .idea/
 
 # Environment
 .env
+.env.*
 
-# Build folders (future)
-dist/
-build/
+# Logs
+*.log
 
-# Temporary files
+# Temporary / backup
 *.tmp
 *.bak
 
-# Nginx or server configs (optional)
-*.conf
+# Python
+__pycache__/
+*.pyc
 
-# Git
-.git/
+# Git archive noise
+*.zip
